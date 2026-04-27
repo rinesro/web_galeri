@@ -3,7 +3,12 @@
 <?= $this->section('head') ?>
 <style>
     /* ── GALLERY GRID (PINTEREST STYLE) ── */
-
+    .gallery-section {
+        /* Memaksa area galeri membentang setidaknya setinggi layar (100vh) */
+        /* Dikurangi sekitar 250px untuk memberikan ruang bagi Header dan Footer */
+        min-height: calc(100vh - 250px); 
+        padding-bottom: 3rem;
+    }
     .masonry-grid {
         columns: 4 280px;
         column-gap: 1.5rem;

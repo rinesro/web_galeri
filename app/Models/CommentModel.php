@@ -24,7 +24,7 @@ class CommentModel extends Model
         // Gunakan LEFT JOIN agar komentar guest tidak hilang
         $builder->join('kreators', 'kreators.id = comments.kreator_id', 'left');
         $builder->where('image_id', $imageId);
-        $builder->orderBy('created_at', 'ASC'); 
+        $builder->orderBy('created_at', 'DESC'); 
         
         $comments = $builder->get()->getResultArray();
 
