@@ -159,6 +159,57 @@
             margin: 0 auto;
             padding: 4rem 3rem 7rem;
         }
+        .modal-backdrop { 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(28,26,23,0.75); 
+            z-index: 200; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: opacity 0.3s; 
+            backdrop-filter: blur(4px); 
+        }
+        .modal-backdrop.open { 
+            opacity: 1; 
+            pointer-events: all; 
+        }
+        .modal-box { 
+            background: var(--cream); 
+            border: 1px solid var(--parchment); 
+            padding: 3rem; 
+            max-width: 450px; 
+            width: 90%; 
+            transform: translateY(15px); 
+            transition: transform 0.3s; 
+        }
+        .modal-backdrop.open .modal-box { 
+            transform: translateY(0); 
+        }
+        .modal-eyebrow { 
+            font-size: 9.5px; 
+            letter-spacing: 0.35em; 
+            text-transform: uppercase; 
+            color: var(--gold); 
+            margin-bottom: 1rem; 
+        }
+        .modal-title { 
+            font-family: var(--serif); 
+            font-size: 1.8rem; 
+            font-weight: 300; 
+            color: var(--charcoal); 
+            margin-bottom: 0.75rem; 
+            line-height: 1.2; 
+        }
+        .modal-desc { 
+            font-size: 13px; 
+            color: var(--ash); 
+            margin-bottom: 2rem; 
+            line-height: 1.7; 
+            letter-spacing: 0.03em; 
+        }
 
         /* FLASH */
         .flash {
@@ -234,98 +285,225 @@
     </style>
     <?= $this->renderSection('head') ?>
 </head>
+
 <body>
 
-<header class="site-header">
-    <div class="header-inner">
-        <nav class="nav-group">
-            <?php 
-                $isLuarGaleri = url_is('/') || url_is('login') || url_is('register'); 
-            ?>
-            <?php if(url_is('images') && !session()->get('is_kreator')) : ?>
-                <a href="/" class="nav-link">Keluar Galeri</a>
-            <?php else: ?>
-                <?php if (session()->get('is_kreator') || !$isLuarGaleri): ?>
-                    <a href="/images" class="nav-link <?= url_is('images') ? 'active' : '' ?>">Utama</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <nav class="nav-group">
+                <?php 
+                    $isLuarGaleri = url_is('/') || url_is('login') || url_is('register'); 
+                ?>
+                <?php if(url_is('images') && !session()->get('is_kreator')) : ?>
+                    <a href="/" class="nav-link">Keluar Galeri</a>
+                <?php else: ?>
+                    <?php if (session()->get('is_kreator') || !$isLuarGaleri): ?>
+                        <a href="/images" class="nav-link <?= url_is('images') ? 'active' : '' ?>">Utama</a>
+                    <?php endif; ?>
+                    <?php if (url_is('login')): ?>
+                        <a href="/" class="nav-link <?= url_is('images') ? 'active' : '' ?>">Kembali</a>
+                    <?php endif; ?>
+                    <?php if (url_is('register')): ?>
+                        <a href="/login" class="nav-link <?= url_is('images') ? 'active' : '' ?>">Kembali</a>
+                    <?php endif; ?>
+                    <?php if (session()->get('is_kreator')): ?>
+                        <a href="/images/myGallery" class="nav-link <?= url_is('images/myGallery') ? 'active' : '' ?>">Galeriku</a>
+                    <?php endif; ?>
                 <?php endif; ?>
-                <?php if (url_is('login')): ?>
-                    <a href="/" class="nav-link <?= url_is('images') ? 'active' : '' ?>">Kembali</a>
-                <?php endif; ?>
-                <?php if (url_is('register')): ?>
-                    <a href="/login" class="nav-link <?= url_is('images') ? 'active' : '' ?>">Kembali</a>
-                <?php endif; ?>
+            </nav>
+
+            <a href="/" class="site-logo">
+                <span class="logo-mark">Lumière</span>
+                <span class="logo-sub">Galeri Seni Digital</span>
+            </a>
+
+            <div class="nav-group nav-right-group">
                 <?php if (session()->get('is_kreator')): ?>
-                    <a href="/images/myGallery" class="nav-link <?= url_is('images/myGallery') ? 'active' : '' ?>">Galeriku</a>
+                    <span style="font-size: 11px; letter-spacing: 0.1em; color: var(--gold); margin-right: 15px;">
+                        Halo, <?= esc((string) session()->get('nama_kreator')) ?>
+                    </span>
+                    <?php if (!empty($images)): ?>
+                        <a href="/images/create" class="btn btn-gold">Upload</a>
+                    <?php endif; ?>
+                    <a href="/auth/logout" class="btn btn-outline" style="margin-left: 10px;">Logout</a>
                 <?php endif; ?>
-            <?php endif; ?>
-        </nav>
+            </div>
+        </div>
+        <div class="header-gold-line"></div>
+    </header>
 
-        <a href="/" class="site-logo">
-            <span class="logo-mark">Lumière</span>
-            <span class="logo-sub">Galeri Seni Digital</span>
-        </a>
+    <main>
+        <?php if (session()->getFlashdata('success')): ?>
+            <div class="flash flash-success">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><polyline points="4,7 6.5,9.5 10,5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+                <?= session()->getFlashdata('success') ?>
+            </div>
+        <?php endif; ?>
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="flash flash-error">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><line x1="7" y1="4" x2="7" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="7" cy="10" r="0.6" fill="currentColor"/></svg>
+                <?= session()->getFlashdata('error') ?>
+            </div>
+        <?php endif; ?>
 
-        <div class="nav-group nav-right-group">
-            <?php if (session()->get('is_kreator')): ?>
-                <span style="font-size: 11px; letter-spacing: 0.1em; color: var(--gold); margin-right: 15px;">
-                    Halo, <?= esc(session()->get('nama_kreator')) ?>
-                </span>
-                <?php if (!empty($images)): ?>
-                    <a href="/images/create" class="btn btn-gold">Upload</a>
-                <?php endif; ?>
-                <a href="/auth/logout" class="btn btn-outline" style="margin-left: 10px;">Logout</a>
-            <?php endif; ?>
+        <?= $this->renderSection('content') ?>
+    </main>
+
+    <footer>
+        <div class="footer-logo">Lumière</div>
+        <p>&copy; <?= date('Y') ?> &ensp;·&ensp; Galeri Seni Digital &ensp;·&ensp; CodeIgniter 4</p>
+    </footer>
+    <div class="modal-backdrop" id="paymentModal">
+        <div class="modal-box" style="max-width: 450px;">
+            <div id="step1">
+                <p class="modal-eyebrow">Metode Pembayaran</p>
+                <h2 class="modal-title">Lengkapi Data</h2>
+                <div class="field-group">
+                    <div class="field-group">
+                        <label class="field-label">Nama Lengkap</label>
+                        <input type="text" id="payNama" class="field-input" placeholder="Masukkan nama Anda">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Nomor HP (WhatsApp)</label>
+                        <input type="text" id="payPhone" class="field-input" placeholder="0812xxxx">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Pilih E-Wallet</label>
+                    <select id="payMethod" class="field-input">
+                        <option value="gopay">GoPay</option>
+                        <option value="ovo">OVO</option>
+                        <option value="dana">DANA</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-outline" onclick="closePayment()">Batal</button>
+                    <button class="btn btn-gold" onclick="nextStep()">Selanjutnya</button>
+                </div>
+            </div>
+
+            <div id="step2" style="display:none;">
+                <p class="modal-eyebrow">Konfirmasi Keamanan</p>
+                <h2 class="modal-title">Masukkan PIN</h2>
+                <p class="modal-desc">Silakan masukkan PIN 4-digit Anda</p>
+                <input type="password" id="payPin" class="field-input" style="text-align:center; font-size: 2rem; letter-spacing: 0.5em;" maxlength="4">
+                <p id="pinError" style="color:var(--rouge); font-size:11px; display:none; margin-top:10px;">PIN salah, silakan coba lagi.</p>
+                <div class="modal-actions" style="margin-top:2rem;">
+                    <button class="btn btn-outline" onclick="backStep()">Kembali</button>
+                    <button class="btn btn-gold" id="btnProsesBayar" onclick="prosesBayar()">Bayar Sekarang</button>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="header-gold-line"></div>
-</header>
+    <script>
+        let currentImageId = null;
+        let currentTargetPage = ''; 
 
-<main>
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="flash flash-success">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><polyline points="4,7 6.5,9.5 10,5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-            <?= session()->getFlashdata('success') ?>
-        </div>
-    <?php endif; ?>
-    <?php if (session()->getFlashdata('error')): ?>
-        <div class="flash flash-error">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><line x1="7" y1="4" x2="7" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="7" cy="10" r="0.6" fill="currentColor"/></svg>
-            <?= session()->getFlashdata('error') ?>
-        </div>
-    <?php endif; ?>
+        function openPayment(id, pageType) {
+            currentImageId = id;
+            currentTargetPage = pageType;
+            document.getElementById('paymentModal').classList.add('open');
+        }
 
-    <?= $this->renderSection('content') ?>
-</main>
+        function closePayment() {
+            document.getElementById('paymentModal').classList.remove('open');
+            resetSteps();
+        }
 
-<footer>
-    <div class="footer-logo">Lumière</div>
-    <p>&copy; <?= date('Y') ?> &ensp;·&ensp; Galeri Seni Digital &ensp;·&ensp; CodeIgniter 4</p>
-</footer>
+        function nextStep() {
+            if(!document.getElementById('payPhone').value) return alert('Isi No HP dulu!');
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+        }
 
-<script>
-// ── SESSION: berakhir otomatis saat tab/browser ditutup ──
-// sessionStorage otomatis terhapus browser saat semua tab ditutup.
-// Saat dibuka kembali tanpa penanda → paksa logout.
-(function() {
-    const KEY = 'lumiere_active';
+        function backStep() {
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+        }
 
-    <?php if (session()->get('is_kreator')): ?>
-        <?php if (session()->getFlashdata('set_session_storage')): ?>
-            // Baru saja login → pasang penanda
-            sessionStorage.setItem(KEY, '1');
-        <?php elseif (!isset($_COOKIE['lumiere_tab'])): ?>
-            // Tidak ada penanda (browser baru dibuka) → logout
-            if (!sessionStorage.getItem(KEY)) {
-                window.location.href = '/auth/logout';
+        function resetSteps() {
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('payPin').value = '';
+            document.getElementById('pinError').style.display = 'none';
+        }
+
+        async function prosesBayar() {
+            const pin = document.getElementById('payPin').value;
+            const btn = document.getElementById('btnProsesBayar');
+
+            if (pin !== '1234') {
+                document.getElementById('pinError').style.display = 'block';
                 return;
             }
-        <?php endif; ?>
-        sessionStorage.setItem(KEY, '1');
-    <?php else: ?>
-        sessionStorage.removeItem(KEY);
-    <?php endif; ?>
-})();
-</script>
 
+            // Ambil data pembeli
+            const nama = document.getElementById('payNama').value;
+            const phone = document.getElementById('payPhone').value;
+
+            btn.innerText = 'Memproses...';
+            btn.disabled = true;
+
+            // Gunakan FormData karena kita berpindah ke POST
+            const formData = new FormData();
+            formData.append('nama', nama);
+            formData.append('no_hp', phone);
+            formData.append('<?= csrf_token() ?>', '<?= csrf_hash() ?>');
+
+            try {
+                const response = await fetch('/images/buy/' + currentImageId, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    alert('Pembayaran Berhasil! Silakan tunggu, karya sedang diunduh.');
+                
+                    const link = document.createElement('a');
+                    link.href = '/uploads/' + data.filename;
+
+                    const ekstensi = data.filename.split('.').pop();
+
+                    const judulAman = data.title.replace(/[/\\?%*:|"<>]/g, '-');
+
+                    link.download = judulAman + '.' + ekstensi;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    if (currentTargetPage === 'detail') {
+                        window.location.reload(); 
+                    } else {
+                        window.location.href = '/images'; 
+                    }
+                }
+            } catch (e) { 
+                alert('Gagal memproses pembayaran. Periksa koneksi atau rute database Anda.');
+                // KEMBALIKAN TOMBOL KE SEMULA (Mencegah Stuck)
+                btn.innerText = 'Bayar Sekarang';
+                btn.disabled = false;
+            }
+        }
+        (function() {
+            const KEY = 'lumiere_active';
+
+            <?php if (session()->get('is_kreator')): ?>
+                <?php if (session()->getFlashdata('set_session_storage')): ?>
+                    // Baru saja login → pasang penanda
+                    sessionStorage.setItem(KEY, '1');
+                <?php elseif (!isset($_COOKIE['lumiere_tab'])): ?>
+                    // Tidak ada penanda (browser baru dibuka) → logout
+                    if (!sessionStorage.getItem(KEY)) {
+                        window.location.href = '/auth/logout';
+                        return;
+                    }
+                <?php endif; ?>
+                sessionStorage.setItem(KEY, '1');
+            <?php else: ?>
+                sessionStorage.removeItem(KEY);
+            <?php endif; ?>
+        })();
+    </script>
 </body>
 </html>

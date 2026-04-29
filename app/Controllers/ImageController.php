@@ -311,4 +311,46 @@ class ImageController extends BaseController
             'total_likes' => $totalLikes
         ]);
     }
+    public function buy($id)
+    {
+        $image = $this->imageModel->find($id);
+        if (!$image) return $this->response->setJSON(['status' => 'error']);
+
+        // Ambil data dari Modal
+        $nama = $this->request->getPost('nama');
+        $no_hp = $this->request->getPost('no_hp');
+
+        $db = \Config\Database::connect();
+        
+        // Simpan ke tabel pembelian
+        $db->table('pembelian')->insert([
+            'image_id'     => $id,
+            'nama_pembeli' => $nama ?: 'Anonim',
+            'no_hp'        => $no_hp ?: '-'
+        ]);
+
+        // Tambahkan jumlah terjual
+        $this->imageModel->update($id, ['terjual' => $image['terjual'] + 1]);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'filename' => $image['filename'],
+            'title'    => $image['title']
+        ]);
+    }
+
+    public function buyers($id)
+    {
+        $db = \Config\Database::connect();
+        // Ambil riwayat pembeli berdasarkan gambar
+        $buyers = $db->table('pembelian')
+                     ->where('image_id', $id)
+                     ->orderBy('created_at', 'DESC')
+                     ->get()->getResultArray();
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'data' => $buyers
+        ]);
+    }
 }

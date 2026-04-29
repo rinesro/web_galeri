@@ -1,69 +1,172 @@
-# CodeIgniter 4 Application Starter
+# Lumière Gallery
 
-## What is CodeIgniter?
+> Platform galeri seni digital yang memungkinkan kreator mengunggah, mengelola, dan menjual karya digitalnya dalam suasana galeri yang elegan.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+---
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Daftar Isi
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- [Tentang Proyek](#tentang-proyek)
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Persyaratan Sistem](#persyaratan-sistem)
+- [Instalasi](#instalasi)
+- [Konfigurasi](#konfigurasi)
+- [Menjalankan Aplikasi](#menjalankan-aplikasi)
+- [Struktur Folder](#struktur-folder)
+- [Author](#author)
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+---
 
-## Installation & updates
+## Tentang Proyek
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+**Lumière Gallery** adalah aplikasi web galeri seni digital berbasis CodeIgniter 4. Aplikasi ini menyediakan ruang bagi para kreator untuk memamerkan karya digital mereka, serta memungkinkan pengunjung untuk menjelajahi, menyukai, mengomentari, dan membeli karya tersebut.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+---
 
-## Setup
+## Fitur
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+- 🖼️ **Upload Karya** — Kreator dapat mengunggah gambar digital dengan judul dan deskripsi
+- 🔍 **Galeri Publik** — Tampilan masonry grid untuk menjelajahi semua karya
+- 👤 **Galeri Pribadi** — Halaman khusus kreator untuk mengelola koleksi milik sendiri
+- ❤️ **Like** — Pengunjung dapat menyukai karya yang mereka gemari
+- 💬 **Komentar** — Pengunjung dapat memberikan komentar pada setiap karya
+- 🛒 **Beli & Unduh** — Pengunjung dapat membeli dan mengunduh karya digital
+- ✏️ **Edit & Hapus** — Kreator dapat mengedit atau menghapus karya miliknya
+- 🔐 **Autentikasi** — Sistem registrasi dan login untuk kreator
 
-## Important Change with index.php
+---
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## Teknologi
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+| Komponen | Teknologi |
+|---|---|
+| Framework | CodeIgniter 4.7 |
+| Bahasa | PHP ^8.2 |
+| Database | MySQL |
+| Frontend | HTML, CSS, JavaScript (Vanilla) |
+| Testing | PHPUnit ^10.5 |
+| Dev Tools | FakerPHP, VFS Stream |
+| Package Manager | Composer |
 
-**Please** read the user guide for a better explanation of how CI4 works!
+---
 
-## Repository Management
+## Persyaratan Sistem
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+- PHP >= 8.2
+- Composer
+- MySQL / MariaDB
+- Web Server (Apache/Nginx) atau `php spark serve`
+- Ekstensi PHP: `intl`, `mbstring`, `mysqlnd`, `curl`, `json`
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+---
 
-## Server Requirements
+## Instalasi
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+### 1. Clone repository
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+```bash
+git clone https://github.com/username/lumiere-gallery.git
+cd lumiere-gallery
+```
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+### 2. Install dependensi
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+```bash
+composer install
+```
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+### 3. Salin file environment
+
+```bash
+cp env .env
+```
+
+### 4. Buat database
+
+Buat database baru di MySQL:
+
+```sql
+CREATE DATABASE lumiere_gallery;
+```
+
+### 5. Jalankan migrasi
+
+```bash
+php spark migrate
+```
+
+---
+
+## Konfigurasi
+
+Edit file `.env` dan sesuaikan dengan konfigurasi lokal kamu:
+
+```env
+CI_ENVIRONMENT = development
+
+app.baseURL = 'http://localhost:8080/'
+
+database.default.hostname = localhost
+database.default.database = lumiere_gallery
+database.default.username = root
+database.default.password = 
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+```
+
+---
+
+## Menjalankan Aplikasi
+
+### Development (lokal)
+
+```bash
+php spark serve
+```
+
+Aplikasi akan berjalan di `http://localhost:8080`
+
+### Production (shared hosting)
+
+1. Upload semua file ke folder `htdocs/`
+2. Pastikan file `.htaccess` di root dan folder `public/` sudah dikonfigurasi dengan benar
+3. Sesuaikan `.env` dengan kredensial database hosting
+4. Set `CI_ENVIRONMENT = production` di `.env`
+
+---
+
+## Struktur Folder
+
+```
+lumiere-gallery/
+├── app/
+│   ├── Config/          # Konfigurasi aplikasi
+│   ├── Controllers/     # AuthController, ImageController, CommentController, Home
+│   ├── Models/          # ImageModel, dll
+│   ├── Views/           # Tampilan halaman
+│   │   ├── auth/        # Login & Register
+│   │   ├── images/      # Galeri, detail, upload, edit
+│   │   ├── layout.php   # Template utama
+│   │   └── landing.php  # Halaman beranda
+│   └── Database/
+│       └── Migrations/  # Migrasi database
+├── public/
+│   ├── uploads/         # File gambar yang diunggah
+│   │   └── thumbs/      # Thumbnail gambar
+│   └── index.php        # Entry point
+├── writable/
+│   └── logs/            # Log aplikasi
+├── vendor/              # Dependensi Composer
+├── .env                 # Konfigurasi environment (tidak di-commit)
+├── composer.json
+└── README.md
+```
+
+---
+
+## Author
+
+**Kelompok Dagus**
+
+Dibuat dengan ❤️ menggunakan CodeIgniter 4 & PHP 8.2

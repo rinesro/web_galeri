@@ -20,6 +20,7 @@ class ImageModel extends Model
         'original_name',
         'file_size',
         'mime_type',
+        'terjual',
     ];
 
     // Fungsi baru untuk mengambil foto berdasarkan kreator

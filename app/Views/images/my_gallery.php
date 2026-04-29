@@ -150,8 +150,8 @@
             <div class="artwork-frame">
                 <?php if ($exists): ?>
                     <img class="artwork-img"
-                        src="/uploads/thumbs/<?= esc($img['filename']) ?>"
-                        alt="<?= esc($img['title']) ?>"
+                        src="/uploads/thumbs/<?= esc((string)$img['filename']) ?>"
+                        alt="<?= esc((string)$img['title']) ?>"
                         loading="lazy">
                 <?php else: ?>
                     <div style="aspect-ratio:4/3; background:var(--warm-white); display:flex; align-items:center; justify-content:center;">
@@ -163,20 +163,25 @@
                 <div class="artwork-overlay">
                     <div class="overlay-actions">
                         <a href="/images/edit/<?= $img['id'] ?>" class="overlay-btn">Edit</a>
-                        <button class="overlay-btn danger" onclick="openDelete(<?= $img['id'] ?>, '<?= esc($img['title'], 'js') ?>')">Hapus</button>
+                        <button class="overlay-btn danger" onclick="openDelete(<?= $img['id'] ?>, '<?= esc((string)$img['title'], 'js') ?>')">Hapus</button>
                         <a href="/images/show/<?= $img['id'] ?>" class="overlay-btn">Detail</a>
                     </div>
                 </div>
             </div>
 
             <div class="artwork-info">
-                <div class="artwork-title"><?= esc($img['title']) ?></div>
+                <div class="artwork-title"><?= esc((string)$img['title']) ?></div>
                 <div class="artwork-meta">
                     <span class="artwork-type"><?= $ext ?></span>
                     <span class="artwork-size"><?= $size ?></span>
                     <span class="artwork-size" style="color:var(--mist);letter-spacing:0.05em;">
                         ♡ <?= (int)($img['total_likes'] ?? 0) ?>
                     </span>
+                    <?php if($img['terjual'] > 0): ?>
+                        <button onclick="lihatPembeli(<?= $img['id'] ?>)" style="font-size: 9px; background: var(--gold); color: white; padding: 3px 8px; border-radius: 4px; margin-left: 8px; border: none; cursor: pointer;">
+                            TERJUAL <?= $img['terjual'] ?>x
+                        </button>
+                    <?php endif; ?>
                 </div>
             </div>
         </article>
@@ -208,6 +213,21 @@
         </div>
     </div>
 </div>
+<div class="modal-backdrop" id="buyersModal">
+    <div class="modal-box" style="max-height: 80vh; overflow-y: auto;">
+        <p class="modal-eyebrow">Informasi Transaksi</p>
+        <h2 class="modal-title">Daftar Pembeli</h2>
+        <div class="modal-rule"></div>
+        
+        <div id="buyersList">
+            <p style="text-align:center; color:var(--mist); font-size:13px;">Memuat data...</p>
+        </div>
+
+        <div class="modal-actions" style="margin-top: 2rem;">
+            <button class="btn btn-outline" onclick="document.getElementById('buyersModal').classList.remove('open')">Tutup</button>
+        </div>
+    </div>
+</div>
 
 <script>
     <?php if (!empty($images)): ?>
@@ -235,6 +255,48 @@
 
     document.getElementById('deleteModal').addEventListener('click', function(e) {
         if (e.target === this) closeDelete();
+    });
+    async function lihatPembeli(imageId) {
+        // Buka modal dan set loading
+        const modal = document.getElementById('buyersModal');
+        const listDiv = document.getElementById('buyersList');
+        listDiv.innerHTML = '<p style="text-align:center; color:var(--mist); font-size:13px;">Memuat data...</p>';
+        modal.classList.add('open');
+
+        try {
+            const response = await fetch('/images/buyers/' + imageId);
+            const res = await response.json();
+
+            if (res.status === 'success') {
+                if (res.data.length === 0) {
+                    listDiv.innerHTML = '<p style="color:var(--mist); font-size:13px;">Belum ada data pembeli valid.</p>';
+                    return;
+                }
+
+                let html = '';
+                res.data.forEach(buyer => {
+                    // Format tanggal sederhana
+                    const date = new Date(buyer.created_at).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
+                    html += `
+                        <div style="padding: 10px 0; border-bottom: 1px solid var(--parchment); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 500; font-size: 14px; color: var(--charcoal);">${buyer.nama_pembeli}</div>
+                                <div style="font-size: 11px; color: var(--ash); margin-top: 3px;">📞 ${buyer.no_hp}</div>
+                            </div>
+                            <div style="font-size: 10px; color: var(--mist);">${date}</div>
+                        </div>
+                    `;
+                });
+                listDiv.innerHTML = html;
+            }
+        } catch (e) {
+            listDiv.innerHTML = '<p style="color:var(--rouge); font-size:13px;">Gagal memuat data.</p>';
+        }
+    }
+
+    // Tutup modal pembeli jika di-klik di luar kotak
+    document.getElementById('buyersModal').addEventListener('click', function(e) {
+        if (e.target === this) this.classList.remove('open');
     });
 </script>
 <?= $this->endSection() ?>

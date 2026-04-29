@@ -1,4 +1,10 @@
 <?= $this->extend('layout') ?>
+<?php
+/**
+ * @var \CodeIgniter\Validation\Validation $validation
+ * @var array $image
+ */
+?>
 
 <?= $this->section('head') ?>
 <style>
@@ -221,7 +227,7 @@
         <p class="visual-label">Karya Saat Ini</p>
         <div class="current-frame">
             <?php if ($exists): ?>
-                <img src="/uploads/<?= esc($image['filename']) ?>" alt="<?= esc($image['title']) ?>">
+                <img src="/uploads/<?= esc((string)$image['filename']) ?>" alt="<?= esc((string)$image['title']) ?>">
             <?php else: ?>
                 <div style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
                     <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="32" height="32" stroke="#c8c0b4"/><path d="M4 28l8-8 7 7 5-5 12 10" stroke="#c8c0b4" fill="none"/><circle cx="27" cy="14" r="3" stroke="#c8c0b4"/></svg>
@@ -229,7 +235,7 @@
             <?php endif; ?>
         </div>
         <div class="current-caption">
-            <span><?= esc($image['original_name']) ?></span>
+            <span><?= esc((string)$image['original_name']) ?></span>
             <span><?= $size ?> · <?= $ext ?></span>
         </div>
 

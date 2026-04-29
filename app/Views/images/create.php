@@ -1,4 +1,9 @@
 <?= $this->extend('layout') ?>
+<?php
+/**
+ * @var \CodeIgniter\Validation\Validation $validation
+ */
+?>
 
 <?= $this->section('head') ?>
 <style>

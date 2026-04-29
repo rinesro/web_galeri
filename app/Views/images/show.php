@@ -1,5 +1,10 @@
 <?= $this->extend('layout') ?>
-
+<?php
+/**
+ * @var \CodeIgniter\Validation\Validation $validation
+ * @var array $image
+ */
+?>
 <?= $this->section('head') ?>
 <style>
     .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 5rem; align-items: start; }
@@ -100,7 +105,7 @@
     <div class="detail-image-wrap">
         <div class="artwork-display">
             <?php if ($exists): ?>
-                <img src="/uploads/<?= esc($image['filename']) ?>" alt="<?= esc($image['title']) ?>">
+                <img src="/uploads/<?= esc((string)$image['filename']) ?>" alt="<?= esc((string)$image['title']) ?>">
             <?php else: ?>
                 <div style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:var(--warm-white);">
                     <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="36" height="36" stroke="#c8c0b4" stroke-width="1"/><path d="M6 34l10-10 8 8 6-6 12 12" stroke="#c8c0b4" stroke-width="1" fill="none"/><circle cx="32" cy="17" r="4" stroke="#c8c0b4"/></svg>
@@ -108,7 +113,7 @@
             <?php endif; ?>
         </div>
         <div class="museum-label">
-            <div><div class="museum-title"><?= esc($image['title']) ?></div></div>
+            <div><div class="museum-title"><?= esc((string)$image['title']) ?></div></div>
             <div class="museum-meta"><?= $ext ?><br><?= $size ?></div>
         </div>
     </div>
@@ -121,7 +126,7 @@
         </a>
 
         <p class="detail-eyebrow">Detail Karya · #<?= str_pad($image['id'], 4, '0', STR_PAD_LEFT) ?></p>
-        <h1 class="detail-title"><?= esc($image['title']) ?></h1>
+        <h1 class="detail-title"><?= esc((string)$image['title']) ?></h1>
         <div class="detail-gold-rule"></div>
 
         <?php if ($image['description'] && is_string($image['description'])): ?>
@@ -130,8 +135,8 @@
 
         <p class="tech-section-label">Informasi Teknis</p>
         <div class="tech-table">
-            <div class="tech-row"><span class="tech-key">Nama File</span><span class="tech-val"><?= esc($image['original_name']) ?></span></div>
-            <div class="tech-row"><span class="tech-key">Format</span><span class="tech-val"><?= esc($image['mime_type']) ?></span></div>
+            <div class="tech-row"><span class="tech-key">Nama File</span><span class="tech-val"><?= esc((string)$image['original_name']) ?></span></div>
+            <div class="tech-row"><span class="tech-key">Format</span><span class="tech-val"><?= esc((string)$image['mime_type']) ?><</span></div>
             <div class="tech-row"><span class="tech-key">Ukuran</span><span class="tech-val"><?= $size ?></span></div>
             <div class="tech-row"><span class="tech-key">Diunggah</span><span class="tech-val"><?= $uploaded ?></span></div>
         </div>
@@ -147,7 +152,9 @@
             </button>
             
             <?php if ($exists&&!$isOwner): ?>
-                <a href="/uploads/<?= esc($image['filename']) ?>" download="<?= esc($image['original_name']) ?>" class="btn btn-outline">Unduh Gambar</a>
+                <button onclick="openPayment(<?= $image['id'] ?>, 'detail')" class="btn btn-gold">
+                    Beli & Unduh Sekarang
+                </button>
             <?php endif; ?>
             <?php if ($isOwner): ?>
                 <button class="btn btn-rouge" onclick="document.getElementById('delModal').classList.add('open')">Hapus dari Koleksi</button>
@@ -173,7 +180,7 @@
                     <div class="comment-form-title">
                         <span id="formTitleText">
                             <?php if(session()->get('is_kreator')): ?>
-                                Komentar sebagai <strong><?= esc(session()->get('nama_kreator')) ?></strong>
+                                Komentar sebagai <strong><?= esc((string) session()->get('nama_kreator')) ?></strong>
                             <?php else: ?>
                                 Tambahkan komentar
                             <?php endif; ?>
@@ -217,7 +224,7 @@
                             <div class="comment-content">
                                 <div class="comment-head">
                                     <span class="comment-author">
-                                        <?= esc($namaPenulis) ?> 
+                                        <?= esc((string)$namaPenulis) ?> 
                                         <?php if(!empty($parent['kreator_id']) && $parent['kreator_id'] == $image['kreator_id']) echo '<span class="kreator-badge">(Kreator)</span>'; ?>
                                     </span>
                                     <span class="comment-date"><?= \CodeIgniter\I18n\Time::parse($parent['created_at'])->humanize() ?></span>
@@ -225,7 +232,7 @@
                                 <div class="comment-text"><?= nl2br(esc((string)$parent['isi_komentar'])) ?></div>
                                 
                                 <!-- TOMBOL BALAS INDUK -->
-                                <button class="comment-action" onclick="balasKomentar(<?= $parent['id'] ?>, '<?= esc($namaPenulis, 'js') ?>', false)">Balas</button>
+                                <button class="comment-action" onclick="balasKomentar(<?= $parent['id'] ?>, '<?= esc((string)$namaPenulis, 'js') ?>', false)">Balas</button>
                                 
                                 <!-- DROPDOWN YOUTUBE STYLE (Hanya Muncul Jika Ada Balasan) -->
                                 <?php if (isset($comments['replies'][$parent['id']])): ?>
@@ -253,15 +260,12 @@
                                         <div class="comment-content">
                                             <div class="comment-head">
                                                 <span class="comment-author">
-                                                    <?= esc($namaPenulisRep) ?> 
+                                                    <?= esc((string)$namaPenulisRep) ?> 
                                                     <?php if(!empty($reply['kreator_id']) && $reply['kreator_id'] == $image['kreator_id']) echo '<span class="kreator-badge">(Kreator)</span>'; ?>
                                                 </span>
                                                 <span class="comment-date"><?= \CodeIgniter\I18n\Time::parse($reply['created_at'])->humanize() ?></span>
                                             </div>
                                             <div class="comment-text"><?= nl2br(esc((string)$reply['isi_komentar'])) ?></div>
-                                            
-                                            <!-- TOMBOL BALAS UNTUK BALASAN (Flat UI Mencegah Hilang Level 3) -->
-                                            <button class="comment-action" onclick="balasKomentar(<?= $parent['id'] ?>, '<?= esc($namaPenulisRep, 'js') ?>', true)">Balas</button>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
@@ -282,7 +286,7 @@
     <div class="modal-box">
         <p class="modal-eyebrow">Konfirmasi Penghapusan</p>
         <h2 class="modal-title">Hapus Karya?</h2>
-        <p class="modal-desc">Anda akan menghapus "<?= esc($image['title']) ?>" dari koleksi. Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="modal-desc">Anda akan menghapus "<?= esc((string)$image['title']) ?>" dari koleksi. Tindakan ini tidak dapat dibatalkan.</p>
         <div class="modal-rule"></div>
         <div class="modal-actions">
             <button class="btn btn-outline" onclick="document.getElementById('delModal').classList.remove('open')">Batal</button>
@@ -332,7 +336,7 @@
     function batalBalas() {
         document.getElementById('parent_id').value = '';
         <?php if(session()->get('is_kreator')): ?>
-            document.getElementById('formTitleText').innerHTML = 'Komentar sebagai <strong><?= esc(session()->get('nama_kreator')) ?></strong>';
+            document.getElementById('formTitleText').innerHTML = 'Komentar sebagai <strong><?= (string) esc(session()->get('nama_kreator')) ?></strong>';
         <?php else: ?>
             document.getElementById('formTitleText').innerText = 'Tambahkan komentar';
         <?php endif; ?>

@@ -121,8 +121,8 @@
             <div class="artwork-frame">
                 <?php if ($exists): ?>
                     <img class="artwork-img"
-                        src="/uploads/thumbs/<?= esc($img['filename']) ?>"
-                        alt="<?= esc($img['title']) ?>"
+                        src="/uploads/thumbs/<?= esc((string)$img['filename']) ?>"
+                        alt="<?= esc((string)$img['title']) ?>"
                         loading="lazy">
                 <?php else: ?>
                     <div class="artwork-placeholder" style="aspect-ratio:4/3; background:var(--warm-white); display:flex; align-items:center; justify-content:center; border-radius: 16px;">
@@ -133,7 +133,7 @@
 
             <!-- Area Judul & Tombol (Hanya Muncul Saat Hover) -->
             <div class="artwork-info">
-                <div class="artwork-title"><?= esc($img['title']) ?></div>
+                <div class="artwork-title"><?= esc((string)$img['title']) ?></div>
                 
                 <div class="info-actions">
                     <?php $isOwner = session()->get('is_kreator') && (session()->get('kreator_id') == $img['kreator_id']); ?>
@@ -141,7 +141,7 @@
                     <?php if ($isOwner): ?>
                         <a href="/images/edit/<?= $img['id'] ?>" class="info-btn">Edit</a>
                     <?php else: ?>
-                        <button onclick="prosesBeliDanDownload('<?= esc($img['filename']) ?>', '<?= esc($img['title']) ?>')" class="info-btn" style="background: var(--gold); color: white;">
+                        <button onclick="openPayment(<?= $img['id'] ?>, 'index')" class="info-btn" style="background: var(--gold); color: white;">
                             Beli & Unduh
                         </button>
                     <?php endif; ?>
