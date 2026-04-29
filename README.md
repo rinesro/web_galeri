@@ -63,10 +63,11 @@
 
 ## Instalasi
 
-### 1. Clone repository
+### 1. Clone repository atau unduh dan ekstark file ZIP
 
 ```bash
-git clone https://github.com/username/lumiere-gallery.git
+git clone https://github.com/rinesro/web_galeri.git atau unduh ZIP dari halaman GitHub dan ekstrak ke folder lokal kamu, 
+lalu masuk ke direktori proyek:
 cd lumiere-gallery
 ```
 
